@@ -1,0 +1,1800 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI Fundamentals &amp; Microsoft Foundry Assessment Reviewer</title>
+  <!-- Load Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #f1f5f9;
+      color: #0f172a;
+    }
+    .fade-in {
+      animation: fadeIn 0.25s ease-out forwards;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col antialiased selection:bg-sky-200 selection:text-sky-950">
+
+  <!-- Top Navigation & Header -->
+  <header class="bg-[#1B365D] text-white shadow-md sticky top-0 z-30">
+    <div class="max-w-5xl mx-auto px-3 sm:px-6 py-3 sm:py-4 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3 sm:gap-4">
+      <div class="min-w-0">
+        <div class="flex flex-wrap items-center gap-2">
+          <span id="examCountBadge" class="inline-flex items-center justify-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-sky-500/20 text-sky-200 border border-sky-400/30">
+            Items #1 – #36
+          </span>
+          <span id="scoreBadge" class="hidden inline-flex items-center justify-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-500/20 text-emerald-200 border border-emerald-400/30">
+            Score: 0 / 36
+          </span>
+        </div>
+        <h1 class="text-base sm:text-xl font-bold tracking-tight mt-1 leading-snug">
+          AI Fundamentals &amp; Microsoft Foundry Assessment Reviewer
+        </h1>
+      </div>
+
+      <!-- Mode Switcher & Actions -->
+      <div class="flex items-center w-full lg:w-auto">
+        <div class="bg-slate-900/40 p-1 rounded-xl grid grid-cols-2 sm:inline-flex w-full lg:w-auto border border-white/10">
+          <button id="btnQuizMode" onclick="setMode('quiz')" class="px-3 sm:px-3.5 py-2 sm:py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition bg-white text-[#1B365D] shadow-sm text-center">
+            Practice Quiz Mode
+          </button>
+          <button id="btnStudyMode" onclick="setMode('study')" class="px-3 sm:px-3.5 py-2 sm:py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition text-slate-200 hover:text-white text-center">
+            Answer Key Mode
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Progress Bar -->
+    <div class="w-full bg-slate-900/50 h-1.5">
+      <div id="progressBar" class="bg-emerald-400 h-1.5 transition-all duration-300" style="width: 0%"></div>
+    </div>
+  </header>
+
+  <!-- Main Content Container -->
+  <main class="max-w-5xl w-full mx-auto px-3 sm:px-6 py-4 sm:py-6 flex-1">
+
+    <!-- Exam Selector Bar (Exam 1, Exam 2, or Merge Both) -->
+    <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-3.5 sm:p-4 mb-4 sm:mb-5">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-2.5">
+        <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Select Exam Set</span>
+        <span id="examSetDesc" class="text-xs text-slate-500 font-medium">Currently viewing Exam 1 (36 items)</span>
+      </div>
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+        <button id="btnExam1" onclick="setExamSet('exam1')" class="px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition bg-[#1B365D] text-white shadow-sm text-center">
+          Exam 1 (Items 1–36)
+        </button>
+        <button id="btnExam2" onclick="setExamSet('exam2')" class="px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition bg-slate-100 text-slate-700 hover:bg-slate-200 text-center">
+          Exam 2 (Items 1–38)
+        </button>
+        <button id="btnMerged" onclick="setExamSet('merged')" class="px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition bg-slate-100 text-slate-700 hover:bg-slate-200 text-center flex items-center justify-center gap-1.5">
+          <span>&#9889; Merge Exam 1 + 2 (Full 74 Items)</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Control Bar (View Filter, Jump to Question, Reset) -->
+    <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-3.5 sm:p-4 mb-4 sm:mb-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <div class="grid grid-cols-2 sm:inline-flex gap-2 w-full sm:w-auto">
+        <button id="viewSingleBtn" onclick="setLayout('single')" class="px-3 py-2.5 sm:py-2 rounded-xl text-xs sm:text-sm font-semibold bg-[#1B365D] text-white transition text-center">
+          One-by-One
+        </button>
+        <button id="viewAllBtn" onclick="setLayout('all')" class="px-3 py-2.5 sm:py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition text-center">
+          Show All (1–36)
+        </button>
+      </div>
+
+      <div class="flex flex-wrap items-center justify-between sm:justify-end gap-2 sm:gap-3 w-full sm:w-auto">
+        <span id="answeredCounter" class="text-xs sm:text-sm font-semibold text-slate-600">
+          Answered: 0 / 36
+        </span>
+        <div class="flex items-center gap-2">
+          <button id="checkAllBtn" onclick="gradeAll()" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-emerald-600 text-white hover:bg-emerald-700 transition shadow-sm">
+            Submit &amp; Score
+          </button>
+          <button onclick="resetQuiz()" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">
+            Reset
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Question Navigator Grid -->
+    <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-3.5 sm:p-4 mb-4 sm:mb-6">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
+        <span id="navTitle" class="text-xs font-bold uppercase tracking-wider text-slate-500">Question Navigator (1 – 36)</span>
+        <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] sm:text-xs text-slate-500">
+          <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-slate-200 inline-block"></span> Unanswered</span>
+          <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-sky-500 inline-block"></span> Answered</span>
+          <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-emerald-500 inline-block"></span> Correct</span>
+          <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-rose-500 inline-block"></span> Incorrect</span>
+        </div>
+      </div>
+      <div id="navGrid" class="grid grid-cols-6 sm:grid-cols-9 md:grid-cols-12 gap-1.5 sm:gap-2">
+        <!-- Buttons injected via JS -->
+      </div>
+    </div>
+
+    <!-- Summary Banner (Shown after Submit All) -->
+    <div id="summaryBanner" class="hidden bg-white rounded-2xl shadow-md border-2 border-[#1B365D] p-4 sm:p-5 mb-4 sm:mb-6 fade-in">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4">
+        <div>
+          <h2 class="text-base sm:text-lg font-bold text-[#1B365D]">Assessment Summary</h2>
+          <p id="summaryText" class="text-xs sm:text-sm text-slate-600 mt-0.5">You scored 0 out of 36 (0%).</p>
+        </div>
+        <div class="flex items-center">
+          <button onclick="resetQuiz()" class="w-full sm:w-auto px-4 py-2.5 sm:py-2 rounded-xl text-xs sm:text-sm font-semibold bg-[#1B365D] text-white hover:bg-slate-800 transition">
+            Retake Current Exam
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Questions Render Area -->
+    <div id="questionsContainer" class="space-y-4 sm:space-y-6">
+      <!-- Questions rendered dynamically -->
+    </div>
+
+    <!-- Single-View Bottom Pagination -->
+    <div id="singlePagination" class="mt-5 sm:mt-6 flex items-center justify-between gap-2 sm:gap-4">
+      <button id="prevBtn" onclick="navigateSingle(-1)" class="px-3.5 sm:px-5 py-3 rounded-xl text-xs sm:text-sm font-semibold bg-white border border-slate-300 text-slate-700 hover:bg-slate-100 disabled:opacity-40 disabled:cursor-not-allowed shadow-sm transition">
+        &larr; Previous
+      </button>
+      <span id="singlePageIndicator" class="text-xs sm:text-sm font-bold text-slate-600 text-center">Question 1 of 36</span>
+      <button id="nextBtn" onclick="navigateSingle(1)" class="px-3.5 sm:px-5 py-3 rounded-xl text-xs sm:text-sm font-semibold bg-[#1B365D] text-white hover:bg-slate-800 disabled:opacity-40 disabled:cursor-not-allowed shadow-sm transition">
+        Next &rarr;
+      </button>
+    </div>
+
+  </main>
+
+  <!-- Footer -->
+  <footer id="footerText" class="max-w-5xl w-full mx-auto px-4 sm:px-6 py-6 text-center text-xs text-slate-400">
+    Exact Reviewer &bull; AI Fundamentals &amp; Microsoft Foundry
+  </footer>
+
+  <script>
+    // EXAM 1: Exact 36 items
+    const exam1Data = [
+      {
+        id: "e1-1",
+        exam: "Exam 1",
+        origNum: 1,
+        type: "mcq",
+        multi: true,
+        question: "Identify the features of generative AI models. (Select all that apply.)",
+        options: [
+          { text: "They excel in mimicking human behavior and creativity.", correct: true },
+          { text: "They are limited to performing pre-defined tasks.", correct: false },
+          { text: "They require vast amounts of labeled data for training.", correct: false },
+          { text: "Generative AI models always require labeled data for training.", correct: false }
+        ]
+      },
+      {
+        id: "e1-2",
+        exam: "Exam 1",
+        origNum: 2,
+        type: "mcq",
+        multi: false,
+        question: "Which best describes how a generative AI text model produces a response token by token?",
+        options: [
+          { text: "It memorizes training data and reproduces the most similar exact passage.", correct: false },
+          { text: "It predicts each next token based on probabilities learned from training data, sampling from that distribution.", correct: true },
+          { text: "It executes the user prompt as a SQL query.", correct: false },
+          { text: "It uses a fixed rules engine encoded by Microsoft.", correct: false }
+        ]
+      },
+      {
+        id: "e1-3",
+        exam: "Exam 1",
+        origNum: 3,
+        type: "mcq",
+        multi: false,
+        question: "A developer needs an AI model that can look at a photo of damaged equipment and answer a technician's question about it in natural language. Which type of model best fits this need?",
+        options: [
+          { text: "A speech-only model.", correct: false },
+          { text: "A multimodal vision-language (vision + text) model.", correct: true },
+          { text: "A text-only embedding model.", correct: false },
+          { text: "A tabular regression model.", correct: false }
+        ]
+      },
+      {
+        id: "e1-4",
+        exam: "Exam 1",
+        origNum: 4,
+        type: "mcq",
+        multi: false,
+        question: "A Python developer is writing a lightweight chat client against a deployed model in Microsoft Foundry. Which approach correctly creates a client and sends a chat completion request?",
+        options: [
+          { text: "POST to /v1/train with the user message and await the next training epoch.", correct: false },
+          { text: "Import the model weights locally and call .predict() on them.", correct: false },
+          { text: "Construct a ChatCompletionsClient (or equivalent project chat client) with the endpoint and a credential, then call its complete method with a messages array of role/content pairs.", correct: true },
+          { text: "Open a TCP socket to the endpoint on port 22 and send the prompt as plaintext.", correct: false }
+        ]
+      },
+      {
+        id: "e1-5",
+        exam: "Exam 1",
+        origNum: 5,
+        type: "mcq",
+        multi: true,
+        question: "An AI app is being developed to either accept or reject credit applications. Which issues of fairness should be considered for the AI model? (Choose two.)",
+        options: [
+          { text: "Ethnicity", correct: true },
+          { text: "Gender", correct: true },
+          { text: "Payback history", correct: false },
+          { text: "Income levels", correct: false }
+        ]
+      },
+      {
+        id: "e1-6",
+        exam: "Exam 1",
+        origNum: 6,
+        type: "mcq",
+        multi: true,
+        question: "Identify the statements that accurately reflect responsible AI considerations for generative AI models. (Select all that apply.)",
+        options: [
+          { text: "Regular audits and evaluations of generative AI models are essential to ensure ongoing ethical performance.", correct: true },
+          { text: "Engaging with diverse stakeholders and communities is crucial to understand and address potential harms of generative AI models.", correct: true },
+          { text: "Generative AI models can be deployed without considering potential societal impacts if they produce impressive results.", correct: false },
+          { text: "Generative AI models should prioritize speed and efficiency over transparency and interpretability to remain competitive.", correct: false },
+          { text: "Mitigating biases in generative AI models is unnecessary since they operate autonomously.", correct: false }
+        ]
+      },
+      {
+        id: "e1-7",
+        exam: "Exam 1",
+        origNum: 7,
+        type: "yes_no",
+        question: "For each statement regarding entity recognition, select Yes if the statement is true and No if it is false.",
+        rows: [
+          { statement: "Web links can be generated for an entity to provide more information about the entity.", answer: "Yes" },
+          { statement: "Text needs to be structured in a database format to be analyzed for entities.", answer: "No" },
+          { statement: "Entities can have both a type and a subtype.", answer: "Yes" }
+        ]
+      },
+      {
+        id: "e1-8",
+        exam: "Exam 1",
+        origNum: 8,
+        type: "mcq",
+        multi: true,
+        question: "Select which is true about Azure AI image generation.",
+        options: [
+          { text: "Azure OpenAI Service offers a variety of pre-trained models for generating images across different domains.", correct: true },
+          { text: "Azure OpenAI Service provides real-time image editing tools for enhancing existing images.", correct: false },
+          { text: "Azure OpenAI Service can generate high-resolution images from textual descriptions.", correct: true },
+          { text: "Azure OpenAI Service integrates with popular image editing software for seamless image generation workflows.", correct: false }
+        ]
+      },
+      {
+        id: "e1-9",
+        exam: "Exam 1",
+        origNum: 9,
+        type: "yes_no",
+        question: "For each practice when handling protected health information (PHI) in an AI system, select Yes if it supports the Privacy and Security principle and No if not.",
+        rows: [
+          { statement: "Applying least-privilege access controls so only authorized roles can read PHI.", answer: "Yes" },
+          { statement: "Encrypting PHI at rest and in transit.", answer: "Yes" },
+          { statement: "Storing PHI in plain text for easier debugging.", answer: "No" },
+          { statement: "Minimizing how long PHI is retained beyond what the workflow needs.", answer: "Yes" }
+        ]
+      },
+      {
+        id: "e1-10",
+        exam: "Exam 1",
+        origNum: 10,
+        type: "yes_no",
+        question: "For each design choice when building an AI product, select Yes if it supports the Inclusiveness principle and No if not.",
+        rows: [
+          { statement: "Providing captions, alt text, and screen-reader-friendly interfaces.", answer: "Yes" },
+          { statement: "Considering users across a range of abilities and cultures from the design stage.", answer: "Yes" },
+          { statement: "Launching in only one language and one region permanently.", answer: "No" },
+          { statement: "Testing speech recognition with diverse accents, dialects, and speech impairments.", answer: "Yes" }
+        ]
+      },
+      {
+        id: "e1-11",
+        exam: "Exam 1",
+        origNum: 11,
+        type: "yes_no",
+        question: "For each practice, select Yes if it supports the Responsible AI Transparency principle, and No if not.",
+        rows: [
+          { statement: "Encrypting all model inputs and outputs in transit.", answer: "No" },
+          { statement: "Disclosing to users when an AI system was involved in producing a response they received.", answer: "Yes" },
+          { statement: "Logging which AI-generated outputs were sent to which users for later audit.", answer: "Yes" },
+          { statement: "Publishing a model card that describes the model's intended use, capabilities, and limitations.", answer: "Yes" }
+        ]
+      },
+      {
+        id: "e1-12",
+        exam: "Exam 1",
+        origNum: 12,
+        type: "yes_no",
+        question: "For each statement about how generative AI models work, select Yes if it is true and No if it is false.",
+        rows: [
+          { statement: "Temperature is a sampling parameter that affects how deterministic the output is.", answer: "Yes" },
+          { statement: "Tokens are units of text (often sub-words) determined by the tokenizer.", answer: "Yes" },
+          { statement: "Generative models retrieve exact passages from their training data verbatim.", answer: "No" },
+          { statement: "Generative text models predict the next token from a probability distribution over the vocabulary.", answer: "Yes" }
+        ]
+      },
+      {
+        id: "e1-13",
+        exam: "Exam 1",
+        origNum: 13,
+        type: "yes_no",
+        question: "Evaluate each scenario and select Yes if it represents one of the common AI workloads (generative AI, agentic AI, text analysis, speech, computer vision, information extraction), and No if it does not.",
+        rows: [
+          { statement: "Forecasting next quarter's sales from a tabular CSV using linear regression.", answer: "No" },
+          { statement: "Autonomously planning a multi-step booking on a user's behalf.", answer: "Yes" },
+          { statement: "Generating a marketing email from a one-line brief.", answer: "Yes" },
+          { statement: "Extracting fields from a stack of PDF invoices.", answer: "Yes" }
+        ]
+      },
+      {
+        id: "e1-14",
+        exam: "Exam 1",
+        origNum: 14,
+        type: "yes_no",
+        question: "For each scenario, select Yes if the named text-analysis technique is an appropriate choice, and No if it is not.",
+        rows: [
+          { statement: "Use entity detection (named entity recognition) to extract people, organizations, and locations from news articles.", answer: "Yes" },
+          { statement: "Use keyword extraction to translate text from English to French.", answer: "No" },
+          { statement: "Use sentiment analysis to flag product reviews with strong negative emotion.", answer: "Yes" },
+          { statement: "Use summarization to produce a 3-sentence overview of a 20-page legal brief.", answer: "Yes" }
+        ]
+      },
+      {
+        id: "e1-15",
+        exam: "Exam 1",
+        origNum: 15,
+        type: "yes_no",
+        question: "For each text-analysis technique, select Yes if the description is correct and No if it is not.",
+        rows: [
+          { statement: "Entity detection identifies people, organizations, locations, and similar entities in text.", answer: "Yes" },
+          { statement: "Keyword extraction surfaces the most salient terms or topics from text.", answer: "Yes" },
+          { statement: "Sentiment analysis converts speech to text.", answer: "No" },
+          { statement: "Summarization condenses longer text into a shorter, coherent representation.", answer: "Yes" }
+        ]
+      },
+      {
+        id: "e1-16",
+        exam: "Exam 1",
+        origNum: 16,
+        type: "yes_no",
+        question: "For each statement about Azure Speech speech-to-text (STT), select Yes if it is true and No if it is false.",
+        rows: [
+          { statement: "Real-time transcription is supported for live audio streams.", answer: "Yes" },
+          { statement: "Batch transcription processes pre-recorded files asynchronously and at scale.", answer: "Yes" },
+          { statement: "Speaker diarization can attribute utterances to specific speakers.", answer: "Yes" },
+          { statement: "Azure Speech STT can only transcribe English and cannot detect other languages.", answer: "No" }
+        ]
+      },
+      {
+        id: "e1-17",
+        exam: "Exam 1",
+        origNum: 17,
+        type: "yes_no",
+        question: "For each statement about object detection, select Yes if it is true and No if it is false.",
+        rows: [
+          { statement: "Object detection assigns a single label to the entire image without locating objects.", answer: "No" },
+          { statement: "Object detection returns labeled bounding boxes for each detected object.", answer: "Yes" },
+          { statement: "Object detection can identify multiple objects of different classes in the same image.", answer: "Yes" },
+          { statement: "Object detection requires the input to be a scanned document only.", answer: "No" }
+        ]
+      },
+      {
+        id: "e1-18",
+        exam: "Exam 1",
+        origNum: 18,
+        type: "yes_no",
+        question: "For each statement about reading text from images, select Yes if it is true and No if it is false.",
+        rows: [
+          { statement: "Optical character recognition (OCR) can extract printed text from scanned PDFs and photos.", answer: "Yes" },
+          { statement: "OCR can be used to make scanned documents searchable.", answer: "Yes" },
+          { statement: "OCR is the same as image generation.", answer: "No" },
+          { statement: "Many OCR systems can also extract handwritten text, depending on the model.", answer: "Yes" }
+        ]
+      },
+      {
+        id: "e1-19",
+        exam: "Exam 1",
+        origNum: 19,
+        type: "yes_no",
+        question: "Regarding optical character recognition (OCR) for information extraction, which statements are true? (Select all that apply.)",
+        rows: [
+          { statement: "OCR generates new fictional text from images.", answer: "No" },
+          { statement: "OCR can extract handwritten text, depending on the model.", answer: "Yes" },
+          { statement: "OCR can be used to make scanned documents searchable.", answer: "Yes" },
+          { statement: "OCR can extract printed text from scanned PDFs and photos.", answer: "Yes" }
+        ]
+      },
+      {
+        id: "e1-20",
+        exam: "Exam 1",
+        origNum: 20,
+        type: "yes_no",
+        question: "For each statement about effective prompt design, select Yes if it is true and No if it is false.",
+        rows: [
+          { statement: "Removing all instructions and context produces the most reliable results.", answer: "No" },
+          { statement: "Including a clear task description with constraints reduces ambiguity.", answer: "Yes" },
+          { statement: "Specifying the desired output format (e.g., bullet points, JSON) in the prompt improves reliability.", answer: "Yes" },
+          { statement: "Providing relevant context and a few worked examples helps for complex tasks.", answer: "Yes" }
+        ]
+      },
+      {
+        id: "e1-21",
+        exam: "Exam 1",
+        origNum: 21,
+        type: "yes_no",
+        question: "For each statement about prompt-engineering techniques, select Yes if it is true and No if it is false.",
+        rows: [
+          { statement: "Few-shot prompting provides worked examples in the prompt to guide the model's output format.", answer: "Yes" },
+          { statement: "Setting temperature to 1.0 always produces the most deterministic output.", answer: "No" },
+          { statement: "Chain-of-thought prompting asks the model to reason step-by-step.", answer: "Yes" },
+          { statement: "Submitting prompts in all uppercase consistently improves accuracy.", answer: "No" }
+        ]
+      },
+      {
+        id: "e1-22",
+        exam: "Exam 1",
+        origNum: 22,
+        type: "yes_no",
+        question: "For each statement about deploying and using models in the Microsoft Foundry portal, select Yes if it is true and No if it is false.",
+        rows: [
+          { statement: "You can adjust parameters like temperature and max_tokens when interacting with a deployed model in the portal.", answer: "Yes" },
+          { statement: "The chat playground in the Foundry portal lets you test prompts against a deployed model without writing code.", answer: "Yes" },
+          { statement: "Models in the Foundry catalog can be called directly without deployment.", answer: "No" },
+          { statement: "A model must be deployed to an endpoint with a region and capacity before it can be invoked.", answer: "Yes" }
+        ]
+      },
+      {
+        id: "e1-23",
+        exam: "Exam 1",
+        origNum: 23,
+        type: "yes_no",
+        question: "For each statement about building a lightweight chat client with the Foundry SDK, select Yes if it is true and No if it is false.",
+        rows: [
+          { statement: "Messages are sent as a structured array of role/content pairs.", answer: "Yes" },
+          { statement: "The client must download the model's weights and run them locally.", answer: "No" },
+          { statement: "The client typically needs the deployment endpoint and either an API key or a Microsoft Entra credential to authenticate.", answer: "Yes" },
+          { statement: "Streaming (Server-Sent Events / streamed chunks) is supported on chat-completion calls for better UX.", answer: "Yes" }
+        ]
+      },
+      {
+        id: "e1-24",
+        exam: "Exam 1",
+        origNum: 24,
+        type: "yes_no",
+        question: "A team is building a lightweight Foundry-based app that classifies inbound support emails. For each option, select Yes if it is a reasonable approach in Foundry and No if it is not.",
+        rows: [
+          { statement: "Use a deployed language model with a clear classification prompt and few-shot examples.", answer: "Yes" },
+          { statement: "Use an image-generation model to render and then classify each email.", answer: "No" },
+          { statement: "Use Foundry's built-in text analysis features where they fit the need (e.g., sentiment, key phrases).", answer: "Yes" },
+          { statement: "Train a custom CNN from scratch on the emails inside the lightweight app.", answer: "No" }
+        ]
+      },
+      {
+        id: "e1-25",
+        exam: "Exam 1",
+        origNum: 25,
+        type: "mcq",
+        multi: true,
+        question: "A team is building a voice-enabled lightweight app using Azure Speech in Foundry Tools. Which capabilities does Azure Speech provide? (Select all that apply.)",
+        options: [
+          { text: "Speech translation", correct: true },
+          { text: "Image classification", correct: false },
+          { text: "Text-to-speech (synthesis), including Custom Neural Voice for branded voices", correct: true },
+          { text: "Speech-to-text (transcription)", correct: true }
+        ]
+      },
+      {
+        id: "e1-26",
+        exam: "Exam 1",
+        origNum: 26,
+        type: "yes_no",
+        question: "A team uses a deployed multimodal vision-language model in Foundry. For each capability, select Yes if it is a supported use of multimodal vision input and No if it is not.",
+        rows: [
+          { statement: "Describing the contents of an uploaded photo in natural language.", answer: "Yes" },
+          { statement: "Generating a brand-new image from a text prompt.", answer: "No" },
+          { statement: "Answering questions about a chart that is included as an image in the user message.", answer: "Yes" },
+          { statement: "Counting the number of cars in a parking-lot photo.", answer: "Yes" }
+        ]
+      },
+      {
+        id: "e1-27",
+        exam: "Exam 1",
+        origNum: 27,
+        type: "mcq",
+        multi: true,
+        question: "Which two design choices improve accuracy and trust in a production lightweight app using Azure Content Understanding? (Choose two.)",
+        options: [
+          { text: "Route low-confidence extractions to a human review queue.", correct: true },
+          { text: "Set per-field confidence thresholds — higher for high-impact fields like vendor tax ID, lower for less critical fields.", correct: true },
+          { text: "Always auto-approve every extraction regardless of confidence.", correct: false },
+          { text: "Disable retries to maximize throughput.", correct: false }
+        ]
+      },
+      {
+        id: "e1-28",
+        exam: "Exam 1",
+        origNum: 28,
+        type: "match",
+        question: "Match each scenario to the AI workload category it best represents.",
+        col1: "Scenario",
+        col2: "AI Workload Category",
+        rows: [
+          { prompt: "Identifying defective parts on an assembly-line camera feed", answer: "Computer vision" },
+          { prompt: "Detecting sentiment across thousands of product reviews", answer: "Text analysis" },
+          { prompt: "Autonomously researching, booking, and confirming a multi-leg trip", answer: "Agentic AI" },
+          { prompt: "Drafting a personalized marketing email from a one-line brief", answer: "Generative AI" }
+        ]
+      },
+      {
+        id: "e1-29",
+        exam: "Exam 1",
+        origNum: 29,
+        type: "match",
+        question: "Match each voice-assistant scenario to the speech capability it primarily uses.",
+        col1: "Voice-Assistant Scenario",
+        col2: "Speech Capability",
+        rows: [
+          { prompt: "Converting a user's spoken question into text the model can read", answer: "Speech-to-text (STT)" },
+          { prompt: "Reading the model's text reply aloud in a branded synthetic voice", answer: "Text-to-speech (TTS)" },
+          { prompt: "Letting an English speaker converse live with a Japanese speaker", answer: "Speech translation" },
+          { prompt: "Attributing each utterance in a meeting transcript to a specific speaker", answer: "Speaker diarization" }
+        ]
+      },
+      {
+        id: "e1-30",
+        exam: "Exam 1",
+        origNum: 30,
+        type: "match",
+        question: "Match each computer-vision task to the most appropriate feature.",
+        col1: "Computer-Vision Task",
+        col2: "Feature",
+        rows: [
+          { prompt: "Assign one label ('cat' or 'dog') to an entire photo", answer: "Image classification" },
+          { prompt: "Return labeled bounding boxes around every car in a parking-lot image", answer: "Object detection" },
+          { prompt: "Read printed text from a scanned warranty card", answer: "Optical character recognition" },
+          { prompt: "Mark every pixel that belongs to a flooded area in a satellite image", answer: "Semantic segmentation" }
+        ]
+      },
+      {
+        id: "e1-31",
+        exam: "Exam 1",
+        origNum: 31,
+        type: "match",
+        question: "Match each scenario to whether it requires computer vision (analyzing existing images) or image generation (creating new images).",
+        col1: "Scenario",
+        col2: "Category",
+        rows: [
+          { prompt: "Classifying photos of vegetables on a conveyor belt as ripe or not ripe.", answer: "Computer vision." },
+          { prompt: "Producing a new illustration of a fictional creature from a text prompt.", answer: "Image generation." },
+          { prompt: "Reading the text on a scanned warranty card.", answer: "Computer vision." },
+          { prompt: "Creating a stylized hero image for a product launch from a description.", answer: "Image generation." }
+        ]
+      },
+      {
+        id: "e1-32",
+        exam: "Exam 1",
+        origNum: 32,
+        type: "match",
+        question: "Match each piece of content to where it belongs in a generative-AI conversation.",
+        col1: "Content",
+        col2: "Conversation Role",
+        rows: [
+          { prompt: "'You are a friendly support agent. Refuse legal advice.'", answer: "System prompt" },
+          { prompt: "'How do I reset my password?'", answer: "User prompt" },
+          { prompt: "'Sure — go to Settings > Account > Reset password.'", answer: "Assistant response" },
+          { prompt: "JSON returned by a function tool the assistant called", answer: "Tool output" }
+        ]
+      },
+      {
+        id: "e1-33",
+        exam: "Exam 1",
+        origNum: 33,
+        type: "match",
+        question: "Match each step in a voice-assistant pipeline to the Foundry capability that performs it.",
+        col1: "Pipeline Step",
+        col2: "Foundry Capability",
+        rows: [
+          { prompt: "Transcribe what the user said into text", answer: "Azure Speech speech-to-text" },
+          { prompt: "Reason about the transcript and produce a natural-language reply", answer: "Deployed chat model" },
+          { prompt: "Speak the reply back to the user", answer: "Azure Speech text-to-speech" },
+          { prompt: "Coordinate multi-step tool calls when the request requires retrieval and APIs", answer: "Foundry agent orchestration" }
+        ]
+      },
+      {
+        id: "e1-34",
+        exam: "Exam 1",
+        origNum: 34,
+        type: "match",
+        question: "Match each visual-analysis task to the most appropriate Foundry capability.",
+        col1: "Visual-Analysis Task",
+        col2: "Foundry Capability",
+        rows: [
+          { prompt: "Describe what is happening in an uploaded photo", answer: "Deployed multimodal vision-language model" },
+          { prompt: "Generate a brand-new product hero image from a text description", answer: "Image-generation model" },
+          { prompt: "Extract structured fields from a scanned receipt image", answer: "Azure Content Understanding" },
+          { prompt: "Transcribe spoken audio from a recorded meeting", answer: "Azure Speech" }
+        ]
+      },
+      {
+        id: "e1-35",
+        exam: "Exam 1",
+        origNum: 35,
+        type: "match",
+        question: "Match each maintenance-app feature to the most appropriate Foundry capability.",
+        col1: "Maintenance-App Feature",
+        col2: "Foundry Capability",
+        rows: [
+          { prompt: "Technician uploads a photo of broken equipment and asks 'what is wrong?'", answer: "Multimodal vision-language model" },
+          { prompt: "Voice-driven hands-free troubleshooting that responds aloud", answer: "Azure Speech" },
+          { prompt: "Auto-extract part number and warranty date from a scanned service tag", answer: "Azure Content Understanding" },
+          { prompt: "Produce a stylized illustration of the equipment for the user manual", answer: "Image-generation model" }
+        ]
+      },
+      {
+        id: "e1-36",
+        exam: "Exam 1",
+        origNum: 36,
+        type: "match",
+        question: "Match each app capability to the most appropriate Foundry model or service.",
+        col1: "App Capability",
+        col2: "Foundry Model / Service",
+        rows: [
+          { prompt: "Answer technician questions about an uploaded defect photo", answer: "Multimodal vision-language model." },
+          { prompt: "Produce a brand-new product image for marketing", answer: "Image-generation model." },
+          { prompt: "Auto-extract repair-order fields from scanned PDF service forms", answer: "Content Understanding." },
+          { prompt: "Ground responses about company-internal repair procedures in PDF manuals", answer: "Foundry agent with file search." }
+        ]
+      }
+    ];
+
+    // EXAM 2: Exact 38 items from Azure_AI_Foundry_Practice_Reviewer_Items_1_to_38.docx
+    const exam2Data = [
+      {
+        id: "e2-1",
+        exam: "Exam 2",
+        origNum: 1,
+        topic: "Responsible AI — Transparency",
+        type: "mcq",
+        multi: false,
+        question: "An organization wants to strengthen the transparency of its AI model. Which action most directly supports the transparency principle?",
+        options: [
+          { text: "Load-balancing inference across multiple regions.", correct: false },
+          { text: "Publishing clear documentation of the model's intended uses, limitations, and how it reaches decisions.", correct: true },
+          { text: "Encrypting all training data at rest.", correct: false },
+          { text: "Removing gender from the feature set.", correct: false }
+        ]
+      },
+      {
+        id: "e2-2",
+        exam: "Exam 2",
+        origNum: 2,
+        topic: "Tokenization & Sub-Word Units",
+        type: "mcq",
+        multi: false,
+        question: "A developer observes that a 1,000-word English prompt consumes roughly 1,300 tokens and that the word 'tokenization' is split into several tokens. Which statement best explains this?",
+        options: [
+          { text: "Tokenizers break text into sub-word units, so token counts usually exceed word counts and long or rare words split into multiple tokens.", correct: true },
+          { text: "Tokens are individual characters, so token count equals the number of letters.", correct: false },
+          { text: "Tokens correspond exactly to words, so the counts should always match.", correct: false },
+          { text: "Token count depends only on the model's temperature setting.", correct: false }
+        ]
+      },
+      {
+        id: "e2-3",
+        exam: "Exam 2",
+        origNum: 3,
+        topic: "Model Selection for RAG in Foundry",
+        type: "mcq",
+        multi: false,
+        question: "A team is choosing a deployed model in Foundry for an app that answers questions over a 500-page policy manual using retrieval-augmented generation (RAG). Average user questions are short, and per-token cost matters. Which selection criterion should dominate?",
+        options: [
+          { text: "A right-sized chat-optimized model with strong instruction-following, sized to the post-retrieval token load.", correct: true },
+          { text: "A reasoning-focused model at maximum reasoning effort regardless of latency.", correct: false },
+          { text: "An image-generation model at the highest resolution.", correct: false },
+          { text: "The largest possible context window at any cost.", correct: false }
+        ]
+      },
+      {
+        id: "e2-4",
+        exam: "Exam 2",
+        origNum: 4,
+        topic: "Responsible AI — Reliability and Safety",
+        type: "mcq",
+        multi: false,
+        question: "Which scenario best illustrates a situation where reliability and safety is the most critical Responsible AI principle?",
+        options: [
+          { text: "A chatbot that suggests music playlists from listening history.", correct: false },
+          { text: "A model that recommends articles on a news site.", correct: false },
+          { text: "A tool that auto-tags photos in a personal album.", correct: false },
+          { text: "An AI system that adjusts insulin dosing for patients based on sensor readings.", correct: true }
+        ]
+      },
+      {
+        id: "e2-5",
+        exam: "Exam 2",
+        origNum: 5,
+        topic: "Responsible AI — Accountability Principle",
+        type: "mcq",
+        multi: false,
+        question: "A company deploys an AI hiring tool. When a rejected candidate disputes a decision, the company must identify who is responsible for the system's behavior, show that humans reviewed adverse outcomes, and demonstrate compliance with employment law. Which Responsible AI principle most directly governs these requirements?",
+        options: [
+          { text: "Accountability", correct: true },
+          { text: "Reliability and safety", correct: false },
+          { text: "Fairness", correct: false },
+          { text: "Transparency", correct: false }
+        ]
+      },
+      {
+        id: "e2-6",
+        exam: "Exam 2",
+        origNum: 6,
+        topic: "Responsible AI — Operationalizing Accountability",
+        type: "mcq",
+        multi: false,
+        question: "An organization is establishing governance for an AI-powered customer-service system. Which combination of practices BEST operationalizes the Accountability principle of Responsible AI?",
+        options: [
+          { text: "Allow the model to operate without human oversight to ensure consistent decisions.", correct: false },
+          { text: "Train the model on a larger dataset and disable all logging.", correct: false },
+          { text: "Define clear ownership for AI outcomes, establish a review board, and implement an incident response process for AI-related issues.", correct: true },
+          { text: "Encrypt all customer messages and rotate access tokens nightly.", correct: false }
+        ]
+      },
+      {
+        id: "e2-7",
+        exam: "Exam 2",
+        origNum: 7,
+        topic: "Chat Model Temperature Configuration",
+        type: "mcq",
+        multi: false,
+        question: "A developer wants a deployed chat model's answers to be more focused and deterministic for a factual Q&A app. Which configuration change best achieves this?",
+        options: [
+          { text: "Raise frequency_penalty to its maximum.", correct: false },
+          { text: "Increase temperature toward 1.0.", correct: false },
+          { text: "Lower temperature toward 0.", correct: true },
+          { text: "Increase max_tokens.", correct: false }
+        ]
+      },
+      {
+        id: "e2-8",
+        exam: "Exam 2",
+        origNum: 8,
+        topic: "Azure Speech — Batch Transcription",
+        type: "mcq",
+        multi: false,
+        question: "A contact center needs to transcribe thousands of long, pre-recorded customer calls efficiently. Which Azure Speech feature is the most appropriate primary choice?",
+        options: [
+          { text: "Custom Neural Voice.", correct: false },
+          { text: "Batch transcription that processes pre-recorded files asynchronously and at scale.", correct: true },
+          { text: "Real-time streaming transcription of each call as it is replayed one at a time.", correct: false },
+          { text: "Text-to-speech synthesis.", correct: false }
+        ]
+      },
+      {
+        id: "e2-9",
+        exam: "Exam 2",
+        origNum: 9,
+        topic: "Foundry Portal — Chat Playground",
+        type: "mcq",
+        multi: false,
+        question: "In the Foundry portal, a developer wants to compare how a deployed chat model responds to different system prompts and to tune temperature interactively before writing any code. Which portal feature is designed for this?",
+        options: [
+          { text: "The chat playground, where you can select a deployment, edit the system prompt, and adjust parameters interactively.", correct: true },
+          { text: "The resource group's access-control (IAM) blade.", correct: false },
+          { text: "The billing dashboard.", correct: false },
+          { text: "The model catalog's license tab.", correct: false }
+        ]
+      },
+      {
+        id: "e2-10",
+        exam: "Exam 2",
+        origNum: 10,
+        topic: "Foundry Single-Agent File Search Capability",
+        type: "mcq",
+        multi: false,
+        question: "You want a single-agent Foundry solution to answer questions strictly from a company's PDF handbook. Which agent capability should you configure?",
+        options: [
+          { text: "Train a brand-new model from scratch.", correct: false },
+          { text: "Use an anomaly detector on the PDFs.", correct: false },
+          { text: "Paste the PDFs into every user prompt.", correct: false },
+          { text: "Add the PDFs as a knowledge source/file search tool to the agent.", correct: true }
+        ]
+      },
+      {
+        id: "e2-11",
+        exam: "Exam 2",
+        origNum: 11,
+        topic: "Multimodal Vision-Language Model Limitations",
+        type: "mcq",
+        multi: false,
+        question: "A team uses a deployed multimodal vision-language model in Foundry. Which task is NOT something this model can do on its own?",
+        options: [
+          { text: "Describe the scene in an uploaded photo.", correct: false },
+          { text: "Answer questions about a chart supplied as an image.", correct: false },
+          { text: "Read on-screen text in a screenshot.", correct: false },
+          { text: "Generate a brand-new product image from a text description.", correct: true }
+        ]
+      },
+      {
+        id: "e2-12",
+        exam: "Exam 2",
+        origNum: 12,
+        topic: "Azure Content Understanding — Analyzer & Schema",
+        type: "mcq",
+        multi: false,
+        question: "An app must extract structured fields (invoice number, date, total) from PDF invoices that arrive in many different layouts. Which Azure Content Understanding capability is the appropriate basis for this?",
+        options: [
+          { text: "An analyzer with a schema that defines the fields to extract.", correct: true },
+          { text: "A text-to-speech voice.", correct: false },
+          { text: "An image-generation model prompted to draw invoices.", correct: false },
+          { text: "A chat playground temperature slider.", correct: false }
+        ]
+      },
+      {
+        id: "e2-13",
+        exam: "Exam 2",
+        origNum: 13,
+        topic: "Single-Agent Solutions in Foundry Portal",
+        type: "yes_no",
+        question: "For each statement about creating and testing a single-agent solution in the Foundry portal, select Yes if it is accurate and No if it is not.",
+        rows: [
+          { statement: "The agent's instructions act as a persistent system message that shapes its behavior across turns.", answer: "Yes" },
+          { statement: "An agent must be retrained on customer data before it can use a function (custom) tool.", answer: "No" },
+          { statement: "Attaching a file-search tool lets the agent ground its answers in uploaded documents.", answer: "Yes" },
+          { statement: "Adding a tool to an agent requires editing the underlying model's weights.", answer: "No" }
+        ]
+      },
+      {
+        id: "e2-14",
+        exam: "Exam 2",
+        origNum: 14,
+        topic: "Entity Tagging & Sentiment in a Foundry App",
+        type: "yes_no",
+        question: "A team is building a lightweight Foundry app that tags short support messages with entities and sentiment. For each statement, select Yes if it is accurate and No if it is not.",
+        rows: [
+          { statement: "A deployed language model prompted to return a fixed JSON schema can perform entity tagging and sentiment in a single call.", answer: "Yes" },
+          { statement: "Requesting a structured output format such as JSON makes the results easier to parse downstream.", answer: "Yes" },
+          { statement: "Entity extraction and sentiment analysis cannot be combined and must use entirely separate services.", answer: "No" },
+          { statement: "Few-shot examples in the prompt can improve the consistency of the tagging output.", answer: "Yes" }
+        ]
+      },
+      {
+        id: "e2-15",
+        exam: "Exam 2",
+        origNum: 15,
+        topic: "Responsible AI — Privacy and Security Practices",
+        type: "yes_no",
+        question: "For each practice with an AI system that handles sensitive data, select Yes if it supports the Privacy and Security principle and No if it does not.",
+        rows: [
+          { statement: "Disabling all audit logs to reduce storage costs.", answer: "No" },
+          { statement: "Role-based access controls limit who can read sensitive fields.", answer: "Yes" },
+          { statement: "Retaining the minimum data needed for the workflow.", answer: "Yes" },
+          { statement: "Encryption of data at rest and in transit.", answer: "Yes" }
+        ]
+      },
+      {
+        id: "e2-16",
+        exam: "Exam 2",
+        origNum: 16,
+        topic: "How Generative Text Models Produce Output",
+        type: "yes_no",
+        question: "For each statement about how generative text models produce output, select Yes if it is true and No if it is false.",
+        rows: [
+          { statement: "They predict each next token based on probabilities learned from training data.", answer: "Yes" },
+          { statement: "They use a fixed rule engine hand-coded by their authors to map inputs to outputs.", answer: "No" },
+          { statement: "They execute the user prompt as a literal SQL query against a knowledge base.", answer: "No" },
+          { statement: "They sample from a probability distribution to choose which token to emit next.", answer: "Yes" }
+        ]
+      },
+      {
+        id: "e2-17",
+        exam: "Exam 2",
+        origNum: 17,
+        topic: "Chat-Completion Sampling Parameters",
+        type: "yes_no",
+        question: "For each statement about chat-completion sampling parameters, select Yes if it is true and No if it is false.",
+        rows: [
+          { statement: "A higher top_p includes a broader set of candidate tokens during sampling.", answer: "Yes" },
+          { statement: "Setting max_tokens to a small value reduces the maximum length of the response.", answer: "Yes" },
+          { statement: "Microsoft generally recommends tuning both temperature and top_p simultaneously for predictable behavior.", answer: "No" },
+          { statement: "A lower temperature yields more deterministic, focused output.", answer: "Yes" }
+        ]
+      },
+      {
+        id: "e2-18",
+        exam: "Exam 2",
+        origNum: 18,
+        topic: "Choosing Among Text-Analysis Techniques",
+        type: "yes_no",
+        question: "For each statement about choosing among text-analysis techniques, select Yes if it is accurate and No if it is not.",
+        rows: [
+          { statement: "Key phrase extraction surfaces the salient terms of a document but does not assign sentiment polarity.", answer: "Yes" },
+          { statement: "To sort customer emails into predefined categories such as 'billing' or 'shipping', text classification is more appropriate than key phrase extraction.", answer: "Yes" },
+          { statement: "Named entity recognition is the best choice when the goal is a one-paragraph abstract of a long report.", answer: "No" },
+          { statement: "Sentiment analysis can return a 'mixed' result for text that contains both positive and negative statements.", answer: "Yes" }
+        ]
+      },
+      {
+        id: "e2-19",
+        exam: "Exam 2",
+        origNum: 19,
+        topic: "Text Analysis of Unstructured Text",
+        type: "yes_no",
+        question: "For each statement about text analysis of unstructured text, select Yes if it is true and No if it is false.",
+        rows: [
+          { statement: "Entity detection can identify people, organizations, and locations within free text.", answer: "Yes" },
+          { statement: "Sentiment analysis can classify reviews as positive, negative, neutral, or mixed.", answer: "Yes" },
+          { statement: "Text analysis can only operate on perfectly structured CSV files.", answer: "No" },
+          { statement: "Summarization can produce a shorter coherent representation of a long document.", answer: "Yes" }
+        ]
+      },
+      {
+        id: "e2-20",
+        exam: "Exam 2",
+        origNum: 20,
+        topic: "Speech Recognition & Speech Synthesis",
+        type: "yes_no",
+        question: "Evaluate each statement about speech recognition and speech synthesis. Select Yes if it is accurate and No if it is not.",
+        rows: [
+          { statement: "Real-time speech-to-text can emit interim (partial) hypotheses that may change before the final transcript is produced.", answer: "Yes" },
+          { statement: "Speech synthesis (text-to-speech) is the component that transcribes spoken audio into text.", answer: "No" },
+          { statement: "Speaker diarization attributes segments of a multi-speaker recording to individual speakers.", answer: "Yes" },
+          { statement: "A higher audio sample rate by itself guarantees higher transcription accuracy in all environments.", answer: "No" }
+        ]
+      },
+      {
+        id: "e2-21",
+        exam: "Exam 2",
+        origNum: 21,
+        topic: "Image-Analysis Tasks",
+        type: "yes_no",
+        question: "For each statement comparing image-analysis tasks, select Yes if it is accurate and No if it is not.",
+        rows: [
+          { statement: "Semantic segmentation labels every pixel with a class, so two separate cars both receive the 'car' label without distinguishing instances.", answer: "Yes" },
+          { statement: "Instance segmentation, unlike semantic segmentation, separates individual objects of the same class.", answer: "Yes" },
+          { statement: "Object detection produces per-pixel masks rather than bounding boxes.", answer: "No" },
+          { statement: "Semantic segmentation is well-suited to measuring the exact area of floodwater in a satellite image.", answer: "Yes" }
+        ]
+      },
+      {
+        id: "e2-22",
+        exam: "Exam 2",
+        origNum: 22,
+        topic: "Computer Vision & Image Generation",
+        type: "yes_no",
+        question: "For each statement about computer vision and image-generation capabilities, select Yes if it is true and No if it is false.",
+        rows: [
+          { statement: "A multimodal vision-language model can describe an uploaded image in natural language.", answer: "Yes" },
+          { statement: "Image classification assigns a single category label to an entire image.", answer: "Yes" },
+          { statement: "Object detection returns labeled bounding boxes for each detected object.", answer: "Yes" },
+          { statement: "Image generation models analyze existing images and return their labels.", answer: "No" }
+        ]
+      },
+      {
+        id: "e2-23",
+        exam: "Exam 2",
+        origNum: 23,
+        topic: "Information Extraction Approaches",
+        type: "yes_no",
+        question: "For each approach, select Yes if it is an appropriate way to extract the described information and No if it is not.",
+        rows: [
+          { statement: "Using Azure Content Understanding to pull fields, a transcript, and scene segments from a video file.", answer: "Yes" },
+          { statement: "Using a text-to-speech model to extract named entities from a contract document.", answer: "No" },
+          { statement: "Using optical character recognition to extract the printed line items from a scanned invoice image.", answer: "Yes" },
+          { statement: "Using an image-generation model to extract structured fields from a purchase order.", answer: "No" }
+        ]
+      },
+      {
+        id: "e2-24",
+        exam: "Exam 2",
+        origNum: 24,
+        topic: "Text-Reading APIs (OCR & Read API)",
+        type: "yes_no",
+        question: "For each statement regarding text-reading APIs, select Yes if the statement is true and No if the statement is false.",
+        rows: [
+          { statement: "Results from an OCR API are returned in pages, lines, and words.", answer: "Yes" },
+          { statement: "The OCR API is best used for large amounts of text within an image.", answer: "No" },
+          { statement: "The Read API works asynchronously when reading documents.", answer: "Yes" }
+        ]
+      },
+      {
+        id: "e2-25",
+        exam: "Exam 2",
+        origNum: 25,
+        topic: "System Prompt Design",
+        type: "yes_no",
+        question: "For each item, select Yes if it belongs in the system prompt of a customer-support chatbot, and No if it does not.",
+        rows: [
+          { statement: "The expected response format (e.g., concise paragraph or bullet list).", answer: "Yes" },
+          { statement: "The end user's password.", answer: "No" },
+          { statement: "Instructions on what topics to refuse.", answer: "Yes" },
+          { statement: "The assistant's persona, scope, and tone.", answer: "Yes" }
+        ]
+      },
+      {
+        id: "e2-26",
+        exam: "Exam 2",
+        origNum: 26,
+        topic: "Foundry Chat Client Essentials",
+        type: "mcq",
+        multi: true,
+        question: "When building a lightweight chat client against a deployed Foundry model, which two items are essential at minimum? (Choose two.)",
+        options: [
+          { text: "The model's original training dataset.", correct: false },
+          { text: "An SSH key pair.", correct: false },
+          { text: "A credential (API key or Microsoft Entra token).", correct: true },
+          { text: "The deployment endpoint URL.", correct: true }
+        ]
+      },
+      {
+        id: "e2-27",
+        exam: "Exam 2",
+        origNum: 27,
+        topic: "Foundry Agent Client Requirements",
+        type: "mcq",
+        multi: true,
+        question: "A team is building a lightweight client app that interacts with a Foundry agent. For the client to function, which items are required? (Choose three.)",
+        options: [
+          { text: "Code to create threads, post user messages, start runs, and read responses (handling tool calls if requested).", correct: true },
+          { text: "Local copies of the model weights.", correct: false },
+          { text: "The agent's identifier.", correct: true },
+          { text: "An authenticated client (endpoint + credential).", correct: true }
+        ]
+      },
+      {
+        id: "e2-28",
+        exam: "Exam 2",
+        origNum: 28,
+        topic: "Image-Generation Parameters",
+        type: "yes_no",
+        question: "For each parameter or behavior of a deployed image-generation model, select Yes if it is something you typically control and No if it is not.",
+        rows: [
+          { statement: "The output image size/resolution.", answer: "Yes" },
+          { statement: "The temperature and top-p sampling used for chat-completion token selection.", answer: "No" },
+          { statement: "The number of images to generate per request.", answer: "Yes" },
+          { statement: "A tokenizer vocabulary used to store the text prompt as relational database rows.", answer: "No" }
+        ]
+      },
+      {
+        id: "e2-29",
+        exam: "Exam 2",
+        origNum: 29,
+        topic: "Multimodal & Image-Generation Architecture",
+        type: "yes_no",
+        question: "An app needs to (a) check whether a photo contains a defective part and (b) generate a stylized illustration of the same part for a marketing page. For each design choice, select Yes if it is appropriate and No if it is not.",
+        rows: [
+          { statement: "Use a single sentiment-analysis model to handle both tasks.", answer: "No" },
+          { statement: "Use a multimodal vision-language model to analyze the photo for defects.", answer: "Yes" },
+          { statement: "Use an image-generation (e.g., DALL·E / diffusion) model to create the stylized illustration.", answer: "Yes" },
+          { statement: "Orchestrate both calls from a single client or agent.", answer: "Yes" }
+        ]
+      },
+      {
+        id: "e2-30",
+        exam: "Exam 2",
+        origNum: 30,
+        topic: "Azure Content Understanding — Images",
+        type: "yes_no",
+        question: "For each capability of Azure Content Understanding applied to images, select Yes if it is supported and No if it is not.",
+        rows: [
+          { statement: "Returning per-field confidence scores along with extracted values.", answer: "Yes" },
+          { statement: "Pulling line items, totals, and dates from a receipt image.", answer: "Yes" },
+          { statement: "Extracting 'license number' and 'expiration date' from a driver's license photo into structured JSON.", answer: "Yes" },
+          { statement: "Generating new product photos from a text prompt.", answer: "No" }
+        ]
+      },
+      {
+        id: "e2-31",
+        exam: "Exam 2",
+        origNum: 31,
+        topic: "Azure Content Understanding — Audio & Video",
+        type: "yes_no",
+        question: "For each statement about Azure Content Understanding applied to audio and video, select Yes if it is true and No if it is false.",
+        rows: [
+          { statement: "Content Understanding generates synthesized speech from a script.", answer: "No" },
+          { statement: "Video analysis can return segments or scenes alongside the transcript.", answer: "Yes" },
+          { statement: "Content Understanding can produce a transcript and structured fields from a meeting recording.", answer: "Yes" },
+          { statement: "Per-field confidence scores are typically returned to support human review.", answer: "Yes" }
+        ]
+      },
+      {
+        id: "e2-32",
+        exam: "Exam 2",
+        origNum: 32,
+        topic: "Content Understanding SDK Call Flow",
+        type: "yes_no",
+        question: "For each step in a lightweight Content Understanding app, select Yes if it is part of the typical SDK call flow and No if it is not.",
+        rows: [
+          { statement: "Submit the file to an analyzer.", answer: "Yes" },
+          { statement: "Reboot the device between calls.", answer: "No" },
+          { statement: "Poll the operation or await its result.", answer: "Yes" },
+          { statement: "Read the structured JSON output and route low-confidence fields to review.", answer: "Yes" }
+        ]
+      },
+      {
+        id: "e2-33",
+        exam: "Exam 2",
+        origNum: 33,
+        topic: "Foundry Conversational-AI Constructs",
+        type: "match",
+        question: "Match each conversational-AI requirement to the Foundry construct that best handles it.",
+        col1: "Conversational-AI Requirement",
+        col2: "Foundry Construct",
+        rows: [
+          { prompt: "Translate one sentence from English to French — no state, no tools.", answer: "Single chat-completion call." },
+          { prompt: "Answer questions grounded in the company's PDF policy handbook.", answer: "Single-agent solution with file search." },
+          { prompt: "Call an internal HRIS REST API to look up employee data.", answer: "Single-agent solution with a function tool." },
+          { prompt: "Run arbitrary numeric calculations the user supplies during the conversation.", answer: "Single-agent solution with code interpreter." }
+        ]
+      },
+      {
+        id: "e2-34",
+        exam: "Exam 2",
+        origNum: 34,
+        topic: "Responsible AI Principles",
+        type: "match",
+        question: "Match each AI-system concern to the Responsible AI principle it most directly engages.",
+        col1: "AI-System Concern",
+        col2: "Responsible AI Principle",
+        rows: [
+          { prompt: "Approval rates for a loan model differ significantly across demographic groups.", answer: "Fairness" },
+          { prompt: "A medical chatbot occasionally returns confident but incorrect dosage information.", answer: "Reliability and safety" },
+          { prompt: "Patient health records used in training must never be exposed in outputs.", answer: "Privacy and security" },
+          { prompt: "A user denied a loan needs to receive an understandable explanation of why.", answer: "Transparency" }
+        ]
+      },
+      {
+        id: "e2-35",
+        exam: "Exam 2",
+        origNum: 35,
+        topic: "AI Workload Categories",
+        type: "match",
+        question: "Match each scenario to the AI workload category it best represents.",
+        col1: "Scenario",
+        col2: "AI Workload Category",
+        rows: [
+          { prompt: "Autonomously researching flights, drafting an itinerary, and booking seats from one user goal.", answer: "Agentic AI" },
+          { prompt: "Drafting a personalized welcome email from a customer profile.", answer: "Generative AI" },
+          { prompt: "Pulling structured fields from a stack of PDF invoices.", answer: "Information extraction" },
+          { prompt: "Transcribing a recorded conference call into a searchable transcript.", answer: "Speech" }
+        ]
+      },
+      {
+        id: "e2-36",
+        exam: "Exam 2",
+        origNum: 36,
+        topic: "Text-Analysis Techniques",
+        type: "match",
+        question: "Match each text-analysis need to the technique that fits best.",
+        col1: "Text-Analysis Need",
+        col2: "Technique",
+        rows: [
+          { prompt: "Flag product reviews with strongly negative emotion.", answer: "Sentiment analysis" },
+          { prompt: "Surface the top topics from long product reviews quickly.", answer: "Keyword extraction" },
+          { prompt: "Identify the people, companies, and locations mentioned in news articles.", answer: "Named entity recognition (entity detection)" },
+          { prompt: "Produce a 3-sentence overview of a 20-page legal brief.", answer: "Summarization" }
+        ]
+      },
+      {
+        id: "e2-37",
+        exam: "Exam 2",
+        origNum: 37,
+        topic: "Foundry Agent Interaction Lifecycle",
+        type: "match",
+        question: "Match each step in a Foundry agent interaction to its purpose.",
+        col1: "Agent Interaction Step",
+        col2: "Purpose",
+        rows: [
+          { prompt: "Create a thread.", answer: "Container for the conversation." },
+          { prompt: "Post a user message.", answer: "Adds the user's request to the conversation." },
+          { prompt: "Start a run.", answer: "Tells the agent to act and produce output." },
+          { prompt: "Submit tool outputs.", answer: "Resumes execution after a function tool finishes." }
+        ]
+      },
+      {
+        id: "e2-38",
+        exam: "Exam 2",
+        origNum: 38,
+        topic: "Multimodal Image Input Methods in Foundry",
+        type: "match",
+        question: "Match each way of sending image input to a deployed multimodal chat model in Foundry to its typical use case.",
+        col1: "Image Input Method",
+        col2: "Typical Use Case",
+        rows: [
+          { prompt: "image_url content part pointing to https://example.com/photo.jpg.", answer: "Public web image referenced by URL." },
+          { prompt: "image_url content part with a base64 data URI.", answer: "User-uploaded image attached inline as base64." },
+          { prompt: "image_url content part pointing to an Azure Storage URL with a SAS token.", answer: "Image stored privately in your own object storage and accessed via a SAS-protected URL." },
+          { prompt: "(none — this scenario is not handled by multimodal vision input)", answer: "Image that the model is being asked to generate (not analyze)." }
+        ]
+      }
+    ];
+
+    // App State
+    let examSet = 'exam1'; // 'exam1' | 'exam2' | 'merged'
+    let mode = 'quiz'; // 'quiz' | 'study'
+    let layout = 'single'; // 'single' | 'all'
+    let currentIndex = 0;
+    let userAnswers = {}; // { [id]: Array<number> | Object<rowIdx, string> }
+    let checkedQuestions = {}; // { [id]: boolean }
+    let submittedSets = { exam1: false, exam2: false, merged: false };
+
+    function getActiveQuizData() {
+      let raw = [];
+      if (examSet === 'exam1') raw = exam1Data;
+      else if (examSet === 'exam2') raw = exam2Data;
+      else raw = [...exam1Data, ...exam2Data];
+
+      return raw.map((item, idx) => ({
+        ...item,
+        displayNum: idx + 1
+      }));
+    }
+
+    // Initialize state for all items across both exams (answers persist when merging!)
+    function initState() {
+      userAnswers = {};
+      checkedQuestions = {};
+      submittedSets = { exam1: false, exam2: false, merged: false };
+      [...exam1Data, ...exam2Data].forEach(q => {
+        if (q.type === 'mcq') {
+          userAnswers[q.id] = [];
+        } else {
+          userAnswers[q.id] = {};
+        }
+        checkedQuestions[q.id] = false;
+      });
+    }
+
+    function isQuestionAnswered(q) {
+      const ans = userAnswers[q.id];
+      if (!ans) return false;
+      if (q.type === 'mcq') {
+        return ans.length > 0;
+      } else {
+        return Object.keys(ans).length === q.rows.length && Object.values(ans).every(v => v !== "");
+      }
+    }
+
+    function isQuestionCorrect(q) {
+      const ans = userAnswers[q.id];
+      if (!isQuestionAnswered(q)) return false;
+
+      if (q.type === 'mcq') {
+        const correctIndices = q.options
+          .map((opt, idx) => opt.correct ? idx : -1)
+          .filter(idx => idx !== -1);
+        if (ans.length !== correctIndices.length) return false;
+        return correctIndices.every(idx => ans.includes(idx));
+      } else {
+        return q.rows.every((row, idx) => ans[idx] === row.answer);
+      }
+    }
+
+    function setExamSet(newSet) {
+      examSet = newSet;
+      currentIndex = 0;
+
+      const btn1 = document.getElementById('btnExam1');
+      const btn2 = document.getElementById('btnExam2');
+      const btnM = document.getElementById('btnMerged');
+      const desc = document.getElementById('examSetDesc');
+      const badge = document.getElementById('examCountBadge');
+      const navTitle = document.getElementById('navTitle');
+
+      const activeCls = "px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition bg-[#1B365D] text-white shadow-sm text-center";
+      const inactiveCls = "px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition bg-slate-100 text-slate-700 hover:bg-slate-200 text-center";
+      const activeMergedCls = "px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition bg-emerald-700 text-white shadow-sm text-center flex items-center justify-center gap-1.5";
+      const inactiveMergedCls = "px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition bg-emerald-50 text-emerald-800 border border-emerald-200 hover:bg-emerald-100 text-center flex items-center justify-center gap-1.5";
+
+      btn1.className = (examSet === 'exam1') ? activeCls : inactiveCls;
+      btn2.className = (examSet === 'exam2') ? activeCls : inactiveCls;
+      btnM.className = (examSet === 'merged') ? activeMergedCls : inactiveMergedCls;
+
+      if (examSet === 'exam1') {
+        desc.textContent = "Currently viewing Exam 1 (Items #1 – #36)";
+        badge.textContent = "Exam 1 • 36 Items";
+        navTitle.textContent = "Question Navigator (1 – 36)";
+      } else if (examSet === 'exam2') {
+        desc.textContent = "Currently viewing Exam 2 (Items #1 – #38)";
+        badge.textContent = "Exam 2 • 38 Items";
+        navTitle.textContent = "Question Navigator (1 – 38)";
+      } else {
+        desc.textContent = "Merged Full Exam: Exam 1 (1–36) + Exam 2 (37–74)";
+        badge.textContent = "Full Merged Exam • 74 Items";
+        navTitle.textContent = "Question Navigator (1 – 74)";
+      }
+
+      render();
+    }
+
+    function setMode(newMode) {
+      mode = newMode;
+      const btnQuiz = document.getElementById('btnQuizMode');
+      const btnStudy = document.getElementById('btnStudyMode');
+      const checkAllBtn = document.getElementById('checkAllBtn');
+
+      if (mode === 'quiz') {
+        btnQuiz.className = "px-3 sm:px-3.5 py-2 sm:py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition bg-white text-[#1B365D] shadow-sm text-center";
+        btnStudy.className = "px-3 sm:px-3.5 py-2 sm:py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition text-slate-200 hover:text-white text-center";
+        if (checkAllBtn) checkAllBtn.classList.remove('hidden');
+      } else {
+        btnStudy.className = "px-3 sm:px-3.5 py-2 sm:py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition bg-white text-[#1B365D] shadow-sm text-center";
+        btnQuiz.className = "px-3 sm:px-3.5 py-2 sm:py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition text-slate-200 hover:text-white text-center";
+        if (checkAllBtn) checkAllBtn.classList.add('hidden');
+      }
+      render();
+    }
+
+    function setLayout(newLayout) {
+      layout = newLayout;
+      const singleBtn = document.getElementById('viewSingleBtn');
+      const allBtn = document.getElementById('viewAllBtn');
+      const singlePag = document.getElementById('singlePagination');
+      const activeData = getActiveQuizData();
+
+      if (layout === 'single') {
+        if (singleBtn) singleBtn.className = "px-3 py-2.5 sm:py-2 rounded-xl text-xs sm:text-sm font-semibold bg-[#1B365D] text-white transition text-center";
+        if (allBtn) allBtn.className = "px-3 py-2.5 sm:py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition text-center";
+        if (singlePag) singlePag.classList.remove('hidden');
+      } else {
+        if (allBtn) allBtn.className = "px-3 py-2.5 sm:py-2 rounded-xl text-xs sm:text-sm font-semibold bg-[#1B365D] text-white transition text-center";
+        if (singleBtn) singleBtn.className = "px-3 py-2.5 sm:py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition text-center";
+        if (singlePag) singlePag.classList.add('hidden');
+      }
+      if (allBtn) allBtn.textContent = `Show All (1–${activeData.length})`;
+      render();
+    }
+
+    function setLayout(newLayout) {
+      layout = newLayout;
+      const singleBtn = document.getElementById('viewSingleBtn');
+      const allBtn = document.getElementById('viewAllBtn');
+      const singlePag = document.getElementById('singlePagination');
+      const activeData = getActiveQuizData();
+
+      if (layout === 'single') {
+        singleBtn.className = "px-3 py-2.5 sm:py-2 rounded-xl text-xs sm:text-sm font-semibold bg-[#1B365D] text-white transition text-center";
+        allBtn.className = "px-3 py-2.5 sm:py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition text-center";
+        singlePag.classList.remove('hidden');
+      } else {
+        allBtn.className = "px-3 py-2.5 sm:py-2 rounded-xl text-xs sm:text-sm font-semibold bg-[#1B365D] text-white transition text-center";
+        singleBtn.className = "px-3 py-2.5 sm:py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition text-center";
+        singlePag.classList.add('hidden');
+      }
+      allBtn.textContent = `Show All (1–${activeData.length})`;
+      render();
+    }
+
+    function navigateSingle(delta) {
+      const activeData = getActiveQuizData();
+      const next = currentIndex + delta;
+      if (next >= 0 && next < activeData.length) {
+        currentIndex = next;
+        render();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+    }
+
+    function jumpToQuestion(idx) {
+      const activeData = getActiveQuizData();
+      currentIndex = idx;
+      if (layout === 'all') {
+        const el = document.getElementById(`question-card-${activeData[idx].id}`);
+        if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      } else {
+        render();
+      }
+    }
+
+    function toggleMcqOption(qId, optIdx, isMulti) {
+      if (mode === 'study' || submittedSets[examSet]) return;
+      if (checkedQuestions[qId]) {
+        checkedQuestions[qId] = false;
+      }
+
+      let current = userAnswers[qId] || [];
+      if (isMulti) {
+        if (current.includes(optIdx)) {
+          userAnswers[qId] = current.filter(i => i !== optIdx);
+        } else {
+          userAnswers[qId] = [...current, optIdx];
+        }
+      } else {
+        userAnswers[qId] = [optIdx];
+      }
+      render();
+    }
+
+    function setRowAnswer(qId, rowIdx, val) {
+      if (mode === 'study' || submittedSets[examSet]) return;
+      if (checkedQuestions[qId]) {
+        checkedQuestions[qId] = false;
+      }
+      userAnswers[qId][rowIdx] = val;
+      render();
+    }
+
+    function checkSingleQuestion(qId) {
+      checkedQuestions[qId] = true;
+      render();
+    }
+
+    function gradeAll() {
+      const activeData = getActiveQuizData();
+      submittedSets[examSet] = true;
+      activeData.forEach(q => {
+        checkedQuestions[q.id] = true;
+      });
+      render();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function resetQuiz() {
+      const activeData = getActiveQuizData();
+      submittedSets[examSet] = false;
+      activeData.forEach(q => {
+        if (q.type === 'mcq') {
+          userAnswers[q.id] = [];
+        } else {
+          userAnswers[q.id] = {};
+        }
+        checkedQuestions[q.id] = false;
+      });
+      render();
+    }
+
+    function updateStatsAndNav() {
+      const activeData = getActiveQuizData();
+      const isSubmitted = submittedSets[examSet];
+      let answeredCount = 0;
+      let correctCount = 0;
+
+      const viewAllBtn = document.getElementById('viewAllBtn');
+      if (viewAllBtn) viewAllBtn.textContent = `Show All (1–${activeData.length})`;
+
+      activeData.forEach(q => {
+        if (isQuestionAnswered(q)) answeredCount++;
+        if (isQuestionCorrect(q)) correctCount++;
+      });
+
+      const answeredCounter = document.getElementById('answeredCounter');
+      if (answeredCounter) answeredCounter.textContent = `Answered: ${answeredCount} / ${activeData.length}`;
+      const pct = Math.round((answeredCount / activeData.length) * 100);
+      const progressBar = document.getElementById('progressBar');
+      if (progressBar) progressBar.style.width = `${pct}%`;
+
+      if (isSubmitted) {
+        const scorePct = Math.round((correctCount / activeData.length) * 100);
+        const badge = document.getElementById('scoreBadge');
+        badge.textContent = `Score: ${correctCount} / ${activeData.length} (${scorePct}%)`;
+        badge.classList.remove('hidden');
+
+        const banner = document.getElementById('summaryBanner');
+        banner.classList.remove('hidden');
+        document.getElementById('summaryText').textContent = `You answered ${correctCount} out of ${activeData.length} questions completely right (${scorePct}%). Review the highlighted answers below.`;
+      } else {
+        document.getElementById('scoreBadge').classList.add('hidden');
+        document.getElementById('summaryBanner').classList.add('hidden');
+      }
+
+      // Render Navigator Grid
+      const navGrid = document.getElementById('navGrid');
+      navGrid.innerHTML = '';
+      activeData.forEach((q, idx) => {
+        const btn = document.createElement('button');
+        btn.textContent = q.displayNum;
+        btn.onclick = () => jumpToQuestion(idx);
+
+        const isCurrent = (layout === 'single' && idx === currentIndex);
+        const isChecked = (mode === 'study' || checkedQuestions[q.id]);
+        const answered = isQuestionAnswered(q);
+        const correct = isQuestionCorrect(q);
+
+        let baseClass = "h-9 sm:h-8 rounded-lg text-xs font-bold transition flex items-center justify-center border ";
+        if (isCurrent) {
+          baseClass += "ring-2 ring-[#1B365D] ring-offset-1 ";
+        }
+
+        if (mode === 'study') {
+          baseClass += "bg-emerald-50 text-emerald-800 border-emerald-200 hover:bg-emerald-100";
+        } else if (isChecked) {
+          if (correct) {
+            baseClass += "bg-emerald-500 text-white border-emerald-600";
+          } else {
+            baseClass += "bg-rose-500 text-white border-rose-600";
+          }
+        } else if (answered) {
+          baseClass += "bg-sky-500 text-white border-sky-600";
+        } else {
+          baseClass += "bg-slate-100 text-slate-600 border-slate-200 hover:bg-slate-200";
+        }
+
+        btn.className = baseClass;
+        navGrid.appendChild(btn);
+      });
+
+      // Single view pagination controls
+      document.getElementById('prevBtn').disabled = (currentIndex === 0);
+      document.getElementById('nextBtn').disabled = (currentIndex === activeData.length - 1);
+      document.getElementById('singlePageIndicator').textContent = `Question ${currentIndex + 1} of ${activeData.length}`;
+    }
+
+    function renderQuestionCard(q) {
+      const isSubmitted = submittedSets[examSet];
+      const reveal = (mode === 'study' || checkedQuestions[q.id]);
+      const card = document.createElement('div');
+      card.id = `question-card-${q.id}`;
+      card.className = "bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden fade-in";
+
+      // Header bar
+      let typeLabel = q.type === 'mcq'
+        ? (q.multi ? 'Multiple Response' : 'Single Choice')
+        : (q.type === 'yes_no' ? 'Yes / No Statements' : 'Matching');
+
+      let sourceTag = '';
+      if (examSet === 'merged') {
+        const tagStyle = q.exam === 'Exam 1'
+          ? 'bg-indigo-100 text-indigo-800'
+          : 'bg-amber-100 text-amber-800';
+        sourceTag = `<span class="px-2 py-0.5 rounded-md text-[11px] font-bold ${tagStyle}">${q.exam} #${q.origNum}</span>`;
+      }
+
+      let topicTag = q.topic
+        ? `<span class="text-xs font-medium text-slate-500 hidden sm:inline">&bull; ${q.topic}</span>`
+        : '';
+
+      let statusPill = '';
+      if (mode === 'study') {
+        statusPill = `<span class="px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-800">Answer Key</span>`;
+      } else if (checkedQuestions[q.id]) {
+        const correct = isQuestionCorrect(q);
+        statusPill = correct
+          ? `<span class="px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-800">&#10003; Correct</span>`
+          : `<span class="px-2.5 py-1 rounded-full text-xs font-semibold bg-rose-100 text-rose-800">&#10007; Incorrect</span>`;
+      }
+
+      let html = `
+        <div class="bg-slate-50 border-b border-slate-200 px-4 sm:px-5 py-3 sm:py-3.5 flex flex-wrap items-center justify-between gap-2">
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="px-2.5 py-1 rounded-lg text-xs font-extrabold bg-[#1B365D] text-white">
+              Question #${q.displayNum}
+            </span>
+            ${sourceTag}
+            <span class="text-xs font-medium text-slate-500">${typeLabel}</span>
+            ${topicTag}
+          </div>
+          <div>${statusPill}</div>
+        </div>
+        <div class="p-4 sm:p-6">
+          ${q.topic ? `<div class="sm:hidden text-[11px] font-bold uppercase tracking-wide text-slate-400 mb-1.5">${q.topic}</div>` : ''}
+          <p class="text-sm sm:text-lg font-semibold text-slate-900 leading-relaxed mb-4 sm:mb-5">${q.question}</p>
+      `;
+
+      // Body based on question type
+      if (q.type === 'mcq') {
+        const selected = userAnswers[q.id] || [];
+        html += `<div class="space-y-2.5">`;
+        q.options.forEach((opt, idx) => {
+          const isSelected = selected.includes(idx);
+          let optClasses = "w-full text-left p-3.5 sm:p-4 rounded-xl border-2 transition flex flex-col sm:flex-row sm:items-center gap-2.5 sm:gap-3.5 ";
+          let markerHtml = "";
+
+          if (reveal) {
+            if (opt.correct) {
+              optClasses += "bg-emerald-50 border-emerald-500 text-emerald-950";
+              markerHtml = `<span class="flex-shrink-0 w-5 h-5 rounded-md bg-emerald-600 text-white flex items-center justify-center text-xs font-bold">&#10003;</span>`;
+            } else if (isSelected && !opt.correct) {
+              optClasses += "bg-rose-50 border-rose-400 text-rose-950";
+              markerHtml = `<span class="flex-shrink-0 w-5 h-5 rounded-md bg-rose-500 text-white flex items-center justify-center text-xs font-bold">&#10007;</span>`;
+            } else {
+              optClasses += "bg-white border-slate-200 text-slate-500 opacity-75";
+              markerHtml = `<span class="flex-shrink-0 w-5 h-5 rounded-md border-2 border-slate-300 inline-block"></span>`;
+            }
+          } else {
+            if (isSelected) {
+              optClasses += "bg-sky-50 border-sky-500 text-sky-950 shadow-sm";
+              markerHtml = `<span class="flex-shrink-0 w-5 h-5 rounded-md bg-sky-600 text-white flex items-center justify-center text-xs font-bold">&#10003;</span>`;
+            } else {
+              optClasses += "bg-white border-slate-200 hover:border-slate-300 hover:bg-slate-50 text-slate-800";
+              markerHtml = `<span class="flex-shrink-0 w-5 h-5 ${q.multi ? 'rounded-md' : 'rounded-full'} border-2 border-slate-300 inline-block"></span>`;
+            }
+          }
+
+          const badge = (reveal && opt.correct)
+            ? `<span class="self-start sm:self-center sm:ml-auto flex-shrink-0 px-2 py-0.5 rounded-md text-[11px] sm:text-xs font-bold bg-emerald-200/80 text-emerald-900">Correct Answer</span>`
+            : (reveal && isSelected && !opt.correct)
+              ? `<span class="self-start sm:self-center sm:ml-auto flex-shrink-0 px-2 py-0.5 rounded-md text-[11px] sm:text-xs font-bold bg-rose-200/80 text-rose-900">Your Selection</span>`
+              : '';
+
+          html += `
+            <button type="button" onclick="toggleMcqOption('${q.id}', ${idx}, ${q.multi})" class="${optClasses}">
+              <div class="flex items-start gap-3 flex-1 min-w-0">
+                <div class="mt-0.5">${markerHtml}</div>
+                <span class="text-sm sm:text-base font-medium leading-snug break-words">${opt.text}</span>
+              </div>
+              ${badge}
+            </button>
+          `;
+        });
+        html += `</div>`;
+      } else if (q.type === 'yes_no') {
+        const rowAns = userAnswers[q.id] || {};
+        html += `
+          <div class="rounded-xl border border-slate-200 overflow-hidden">
+            <div class="hidden md:grid md:grid-cols-[1fr_11rem] bg-[#1B365D] text-white text-sm font-semibold">
+              <div class="py-3 px-4">Statement</div>
+              <div class="py-3 px-4 text-center">Answer</div>
+            </div>
+            <div class="divide-y divide-slate-200 text-sm">
+        `;
+        q.rows.forEach((row, rIdx) => {
+          const chosen = rowAns[rIdx] || "";
+          const rowBg = rIdx % 2 === 1 ? "bg-slate-50/70" : "bg-white";
+
+          let actionCell = "";
+          if (reveal) {
+            const isYes = row.answer === "Yes";
+            const pillClass = isYes
+              ? "bg-emerald-100 text-emerald-800 border-emerald-300"
+              : "bg-rose-100 text-rose-800 border-rose-300";
+
+            let userNote = "";
+            if (mode === 'quiz' && chosen && chosen !== row.answer) {
+              userNote = `<div class="text-[11px] text-rose-600 font-semibold mt-1">You chose: ${chosen}</div>`;
+            } else if (mode === 'quiz' && !chosen) {
+              userNote = `<div class="text-[11px] text-slate-400 font-medium mt-1">Unanswered</div>`;
+            }
+
+            actionCell = `
+              <div class="flex flex-row md:flex-col items-center justify-between md:justify-center gap-2 w-full">
+                <span class="px-3.5 py-1 rounded-lg text-xs font-bold border ${pillClass}">
+                  ${row.answer}
+                </span>
+                ${userNote}
+              </div>
+            `;
+          } else {
+            const yesBtnClass = chosen === "Yes"
+              ? "bg-sky-600 text-white border-sky-600 shadow-sm"
+              : "bg-white text-slate-700 border-slate-300 hover:bg-slate-100";
+            const noBtnClass = chosen === "No"
+              ? "bg-sky-600 text-white border-sky-600 shadow-sm"
+              : "bg-white text-slate-700 border-slate-300 hover:bg-slate-100";
+
+            actionCell = `
+              <div class="grid grid-cols-2 md:inline-flex w-full md:w-auto rounded-xl gap-2 md:gap-1.5">
+                <button type="button" onclick="setRowAnswer('${q.id}', ${rIdx}, 'Yes')" class="px-4 py-2 md:px-3.5 md:py-1.5 rounded-lg text-xs font-bold border transition ${yesBtnClass}">Yes</button>
+                <button type="button" onclick="setRowAnswer('${q.id}', ${rIdx}, 'No')" class="px-4 py-2 md:px-3.5 md:py-1.5 rounded-lg text-xs font-bold border transition ${noBtnClass}">No</button>
+              </div>
+            `;
+          }
+
+          html += `
+            <div class="${rowBg} p-4 md:p-0 flex flex-col md:grid md:grid-cols-[1fr_11rem] md:items-center gap-3 md:gap-0">
+              <div class="md:py-3.5 md:px-4 text-slate-800 font-medium leading-snug break-words">${row.statement}</div>
+              <div class="md:py-3.5 md:px-4 flex md:justify-center items-center">${actionCell}</div>
+            </div>
+          `;
+        });
+        html += `</div></div>`;
+      } else if (q.type === 'match') {
+        const rowAns = userAnswers[q.id] || {};
+        const choices = q.rows.map(r => r.answer);
+
+        html += `
+          <div class="rounded-xl border border-slate-200 overflow-hidden">
+            <div class="hidden md:grid md:grid-cols-[1fr_18rem] bg-[#1B365D] text-white text-sm font-semibold">
+              <div class="py-3 px-4">${q.col1}</div>
+              <div class="py-3 px-4">${q.col2}</div>
+            </div>
+            <div class="divide-y divide-slate-200 text-sm">
+        `;
+        q.rows.forEach((row, rIdx) => {
+          const chosen = rowAns[rIdx] || "";
+          const rowBg = rIdx % 2 === 1 ? "bg-slate-50/70" : "bg-white";
+          let matchCell = "";
+
+          if (reveal) {
+            let userFeedback = "";
+            if (mode === 'quiz') {
+              if (chosen === row.answer) {
+                userFeedback = `<div class="text-[11px] text-emerald-700 font-semibold mt-1">&#10003; Matched correctly</div>`;
+              } else if (chosen) {
+                userFeedback = `<div class="text-[11px] text-rose-600 font-semibold mt-1">&#10007; Your choice: ${chosen}</div>`;
+              } else {
+                userFeedback = `<div class="text-[11px] text-slate-400 font-medium mt-1">Unanswered</div>`;
+              }
+            }
+
+            matchCell = `
+              <div>
+                <span class="inline-block px-3 py-1.5 rounded-lg text-xs font-bold bg-sky-100 text-sky-900 border border-sky-300 break-words">
+                  ${row.answer}
+                </span>
+                ${userFeedback}
+              </div>
+            `;
+          } else {
+            let optionsHtml = `<option value="">-- Select ${q.col2} --</option>`;
+            choices.forEach(c => {
+              const sel = (chosen === c) ? "selected" : "";
+              optionsHtml += `<option value="${c.replace(/"/g, '&quot;')}" ${sel}>${c}</option>`;
+            });
+
+            matchCell = `
+              <select onchange="setRowAnswer('${q.id}', ${rIdx}, this.value)" class="w-full p-2.5 rounded-xl border ${chosen ? 'border-sky-500 bg-sky-50/50 text-sky-950 font-semibold' : 'border-slate-300 bg-white text-slate-700'} text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-sky-500">
+                ${optionsHtml}
+              </select>
+            `;
+          }
+
+          html += `
+            <div class="${rowBg} p-4 md:p-0 flex flex-col md:grid md:grid-cols-[1fr_18rem] md:items-center gap-2.5 md:gap-0">
+              <div class="md:py-3.5 md:px-4 text-slate-800 font-medium leading-snug break-words">${row.prompt}</div>
+              <div class="md:py-3.5 md:px-4">${matchCell}</div>
+            </div>
+          `;
+        });
+        html += `</div></div>`;
+      }
+
+      // Per-question Check Answer button in Quiz Mode
+      if (mode === 'quiz' && !isSubmitted) {
+        const answered = isQuestionAnswered(q);
+        html += `
+          <div class="mt-5 pt-4 border-t border-slate-100 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2.5">
+            <span class="text-xs text-slate-400 text-center sm:text-left">
+              ${answered ? 'Ready to check' : 'Complete your selection above'}
+            </span>
+            <button type="button" onclick="checkSingleQuestion('${q.id}')" class="w-full sm:w-auto px-4 py-2.5 sm:py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-800 text-white hover:bg-[#1B365D] transition shadow-sm">
+              Check Answer
+            </button>
+          </div>
+        `;
+      }
+
+      html += `</div>`;
+      card.innerHTML = html;
+      return card;
+    }
+
+    function render() {
+      const activeData = getActiveQuizData();
+      if (currentIndex >= activeData.length) currentIndex = 0;
+
+      updateStatsAndNav();
+      const container = document.getElementById('questionsContainer');
+      container.innerHTML = '';
+
+      if (layout === 'single') {
+        container.appendChild(renderQuestionCard(activeData[currentIndex]));
+      } else {
+        activeData.forEach(q => {
+          container.appendChild(renderQuestionCard(q));
+        });
+      }
+    }
+
+    // Boot
+    initState();
+    render();
+  </script>
+</body>
+</html>
